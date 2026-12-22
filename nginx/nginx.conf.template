@@ -11,6 +11,11 @@ http {
   default_type  application/octet-stream;
   access_log    /dev/stdout;
 
+  # Manejo de compresión: descomprimir si viene comprimido para aplicar sub_filter
+  gzip on;
+  gzip_types text/html text/plain text/css application/javascript;
+  gzip_proxied any;
+
   proxy_buffer_size         128k;
   proxy_buffers             4 256k;
   proxy_busy_buffers_size   256k;
@@ -43,6 +48,7 @@ http {
       proxy_set_header   X-Real-IP         $remote_addr;
       proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
       proxy_set_header   X-Forwarded-Proto $scheme;
+      proxy_set_header   Accept-Encoding   "";  # Descomprimir para sub_filter
 
       # Timeouts más tolerantes para evitar 502/504 por backend lento
       proxy_connect_timeout 10s;
@@ -55,12 +61,12 @@ http {
       # Mejor comportamiento en failover
       proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
 
-      sub_filter_once off;
+      # Inyectar CSS y cambiar títulos
+      sub_filter_once on;
       sub_filter_types text/html;
-      sub_filter '</head>'
-        '<link rel="stylesheet" href="/chumbo-theme.css"><title>chumbo Vault</title></head>';
+      sub_filter '<head>' '<head><link rel="stylesheet" href="/chumbo-theme.css">';
       sub_filter '<title>Bitwarden Web Vault</title>' '<title>chumbo Vault</title>';
-      sub_filter '<title>Vaultwarden Web</title>'     '<title>chumbo Vault</title>';
+      sub_filter '<title>Vaultwarden Web</title>' '<title>chumbo Vault</title>';
     }
 
     # ── WebSocket para notificaciones ─────────────────────────
@@ -68,8 +74,16 @@ http {
       proxy_pass         http://${VAULT_UPSTREAM}:3012;
       proxy_http_version 1.1;
       proxy_set_header   Upgrade    $http_upgrade;
-      proxy_set_header   Connection "Upgrade";
+      proxy_set_header   Connection "upgrade";
       proxy_set_header   Host       $host;
+      proxy_set_header   X-Real-IP  $remote_addr;
+      proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+      proxy_set_header   X-Forwarded-Proto $scheme;
+
+      # Timeouts más largos para WebSocket
+      proxy_connect_timeout 90s;
+      proxy_send_timeout    90s;
+      proxy_read_timeout    90s;
     }
   }
 }

@@ -21,10 +21,12 @@ COPY nginx/chumbo-logo.svg  /etc/nginx/chumbo-static/chumbo-logo.svg
 
 # Script de arranque: envsubst → nginx
 COPY start.sh /start.sh
+
+# Permisos correctos para todos los directorios y archivos
 RUN chmod +x /start.sh \
- && chmod -R 755 /etc/nginx/chumbo-static \
- && mkdir -p /var/cache/nginx /var/log/nginx /tmp \
- && chown -R nginx:nginx /var/cache/nginx /var/log/nginx
+ && mkdir -p /var/cache/nginx /var/log/nginx /tmp /etc/nginx/chumbo-static \
+ && chown -R nginx:nginx /var/cache/nginx /var/log/nginx /etc/nginx/chumbo-static /start.sh \
+ && chmod -R 755 /etc/nginx/chumbo-static
 
 EXPOSE 8080
 
