@@ -13,7 +13,7 @@ http {
 
   # Manejo de compresión: descomprimir si viene comprimido para aplicar sub_filter
   gzip on;
-  gzip_types text/html text/plain text/css application/javascript;
+  gzip_types text/plain text/css application/javascript;  # text/html ya está incluido por defecto
   gzip_proxied any;
 
   proxy_buffer_size         128k;
@@ -70,7 +70,6 @@ http {
 
       # Inyectar CSS y cambiar títulos
       sub_filter_once on;
-      sub_filter_types text/html;
       sub_filter '<head>' '<head><link rel="stylesheet" href="/chumbo-theme.css">';
       sub_filter '<title>Bitwarden Web Vault</title>' '<title>chumbo Vault</title>';
       sub_filter '<title>Vaultwarden Web</title>' '<title>chumbo Vault</title>';
